@@ -357,6 +357,7 @@ function drawCommon(myPaddleX, oppPaddleX, ballX, ballY) {
 
 function movePaddleTo(clientX) {
   const rect = canvas.getBoundingClientRect();
+  if (!rect.width) return; // canvas hidden/zero-size at this instant, ignore
   const scale = W / rect.width;
   let x = (clientX - rect.left) * scale - PADDLE_W / 2;
   x = Math.max(0, Math.min(W - PADDLE_W, x));
@@ -364,9 +365,15 @@ function movePaddleTo(clientX) {
   else clientPaddle.x = x;
 }
 
-canvas.addEventListener('touchstart', e => movePaddleTo(e.touches[0].clientX), { passive: true });
-canvas.addEventListener('touchmove', e => movePaddleTo(e.touches[0].clientX), { passive: true });
+function handleTouch(e) {
+  e.preventDefault();
+  if (e.touches && e.touches.length) movePaddleTo(e.touches[0].clientX);
+}
+
+canvas.addEventListener('touchstart', handleTouch, { passive: false });
+canvas.addEventListener('touchmove', handleTouch, { passive: false });
 canvas.addEventListener('mousemove', e => movePaddleTo(e.clientX));
+canvas.addEventListener('mousedown', e => movePaddleTo(e.clientX));
 
 drawCommon(hostPaddle.x, clientPaddle.x, ball.x, ball.y);
 </script>
